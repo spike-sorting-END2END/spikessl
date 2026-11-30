@@ -72,7 +72,9 @@ downloads and converts it.
 
 ## Reproducing the paper
 
-`experiments/` contains one entry point per table and figure (see the reproduction table in the paper's appendix).
+`experiments/` contains the scripts that produced every table and figure, the exact training queues, and
+`experiments/reproduce.py` with one entry per table and figure (`python reproduce.py list`); see
+`experiments/README.md`.
 `tests/test_paper_numbers.py` checks that the package reproduces the paper's numbers for VICReg-LV on the simulated
 test recording (54 units with K unknown, 56 at the best HDBSCAN setting, 78 with location):
 
