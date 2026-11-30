@@ -22,7 +22,7 @@ dependencies = [
 test = ["pytest>=7"]
 # paper experiments and figures (experiments/); external baselines (CEED, HuiduRep, Kilosort 4, MountainSort 5,
 # HerdingSpikes 2) are installed separately, see experiments/README.md
-experiments = ["matplotlib>=3.7", "pandas>=2.0", "diptest>=0.8", "umap-learn>=0.5", "hdbscan>=0.8"]
+experiments = ["huggingface_hub>=0.20", "matplotlib>=3.7", "pandas>=2.0", "diptest>=0.8", "umap-learn>=0.5", "hdbscan>=0.8"]
 
 [project.scripts]
 spikessl = "spikessl.cli:main"
