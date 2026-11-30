@@ -95,4 +95,4 @@ SPIKESSL_SIM_CACHE=data/sim_test SPIKESSL_ENCODER=models/vicreg_lv_s0.pt python 
 
 ## License
 
-Code: MIT. Pretrained models and data: CC-BY-4.0.
+Code: MIT, except `src/spikessl/contrib_nc/` (LeJEPA / SIGReg, CC BY-NC 4.0, derived from the official LeJEPA code), see `LICENSE` and `THIRD_PARTY_NOTICES.md`. Pretrained models and data: CC-BY-4.0, except the weights trained with LeJEPA / LocaLeJEPA (CC BY-NC 4.0).

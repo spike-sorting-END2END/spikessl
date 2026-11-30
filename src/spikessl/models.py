@@ -381,124 +381,16 @@ class VICReg(_SingleEncoder):
                           mean_std=std.mean().item())
 
 
-class SIGReg(nn.Module):
-    """Sketched Isotropic Gaussian Regularization (Balestriero & LeCun 2025, arXiv:2511.08544).
-    Epps-Pulley statistic of random 1-D projections against N(0, 1), trapezoid quadrature on
-    [0, t_max] (symmetry of the characteristic function). Follows MINIMAL.md of the official
-    repo github.com/rbalestr-lab/lejepa (CC BY-NC 4.0)."""
-
-    def __init__(self, knots=17, t_max=3.0, num_slices=256):
-        super().__init__()
-        t = torch.linspace(0, t_max, knots, dtype=torch.float32)
-        dt = t_max / (knots - 1)
-        weights = torch.full((knots,), 2 * dt, dtype=torch.float32)
-        weights[[0, -1]] = dt
-        window = torch.exp(-t.square() / 2.0)
-        self.register_buffer("t", t)
-        self.register_buffer("phi", window)
-        self.register_buffer("weights", weights * window)
-        self.num_slices = num_slices
-
-    def forward(self, x):                                            # x [..., N, D]
-        A = torch.randn(x.size(-1), self.num_slices, device=x.device)
-        A = A / A.norm(p=2, dim=0)
-        x_t = (x.float() @ A).unsqueeze(-1) * self.t                 # [..., N, S, knots]
-        err = (x_t.cos().mean(-3) - self.phi).square() + x_t.sin().mean(-3).square()
-        return ((err @ self.weights) * x.size(-2)).mean()
+# SIGReg, LocaLeReg and LeJEPA live in spikessl.contrib_nc.lejepa (CC BY-NC 4.0, non-commercial; derived from
+# the official LeJEPA code). They are loaded lazily, so the MIT-licensed method never imports them.
+_NC = ("SIGReg", "LocaLeReg", "LeJEPA")
 
 
-class LocaLeReg(nn.Module):
-    """Locally latent Euclidean regularisation (LocaLeJEPA; Tandon, Borgi et al. 2026,
-    arXiv:2610.28458, Sec. 4 and Alg. 1). Differences from SIGReg:
-      1. the batch is split into K neighbourhoods by cosine K-means on the view-mean projections
-         (no gradient through the assignment); neighbourhoods with < n_min samples are dropped,
-         and if none is left the whole batch is one neighbourhood;
-      2. each neighbourhood is centred per view (its location is left free);
-      3. the residuals are matched to the uniform distribution on the ball of radius sqrt(d + 2)
-         (identity covariance) instead of N(0, I), with the same sketched Epps-Pulley test.
-    Each neighbourhood's statistic is scaled by its size and the statistics are averaged over
-    neighbourhoods and views (paper eq. 6-7), so the effective strength is ~ lambda * N / K."""
-
-    def __init__(self, dim, K=4, n_min=4, knots=17, t_max=3.0, num_slices=256, kmeans_iters=10):
-        super().__init__()
-        from scipy.special import gammaln, jv
-        t = np.linspace(0, t_max, knots)
-        R = math.sqrt(dim + 2)
-        x = R * t
-        with np.errstate(divide="ignore", invalid="ignore"):
-            cf = np.exp(dim / 2 * math.log(2) + gammaln(dim / 2 + 1)) * jv(dim / 2, x) / x ** (dim / 2)
-        cf[0] = 1.0
-        dt = t_max / (knots - 1)
-        weights = np.full(knots, 2 * dt); weights[[0, -1]] = dt
-        window = np.exp(-t ** 2 / 2)
-        self.register_buffer("t", torch.tensor(t, dtype=torch.float32))
-        self.register_buffer("phi", torch.tensor(cf, dtype=torch.float32))          # target CF (ball)
-        self.register_buffer("weights", torch.tensor(weights * window, dtype=torch.float32))
-        self.K, self.n_min, self.num_slices, self.iters = K, n_min, num_slices, kmeans_iters
-
-    @torch.no_grad()
-    def neighbourhoods(self, zbar):
-        N = zbar.shape[0]
-        if self.K <= 1:
-            return [torch.arange(N, device=zbar.device)]
-        x = F.normalize(zbar.float(), dim=-1)
-        c = x[torch.randperm(N, device=x.device)[:self.K]].clone()
-        for _ in range(self.iters):
-            a = (x @ c.t()).argmax(1)
-            for q in range(self.K):
-                m = a == q
-                if m.any():
-                    c[q] = F.normalize(x[m].mean(0), dim=-1)
-        a = (x @ c.t()).argmax(1)
-        groups = [torch.where(a == q)[0] for q in range(self.K)]
-        groups = [g for g in groups if len(g) >= self.n_min]
-        return groups or [torch.arange(N, device=zbar.device)]
-
-    def forward(self, z):                                            # z [V, N, D]
-        groups = self.neighbourhoods(z.detach().mean(0))
-        A = torch.randn(z.size(-1), self.num_slices, device=z.device)
-        A = A / A.norm(p=2, dim=0)
-        total = 0.0
-        for g in groups:
-            r = z[:, g].float()
-            r = r - r.mean(1, keepdim=True)                          # centre per view
-            x_t = (r @ A).unsqueeze(-1) * self.t                     # [V, n, S, knots]
-            err = (x_t.cos().mean(-3) - self.phi).square() + x_t.sin().mean(-3).square()
-            total = total + ((err @ self.weights) * len(g)).mean()   # mean over views and slices
-        self.n_groups = len(groups)
-        return total / len(groups)
-
-
-class LeJEPA(_SingleEncoder):
-    """LeJEPA: every view's projection predicts the mean projection of the global views
-    (invariance), plus SIGReg on each view; loss = (1 - lamb) * inv + lamb * sigreg.
-      projector=True, sigreg_on="proj"   paper default: both terms on the projector output z
-      projector=False                    no projector (z = h): both terms on the encoder output
-      sigreg_on="emb"                    ablation only: SIGReg on h, invariance on z. The two
-                                         terms then act on different variables and the model
-                                         collapses (z -> constant, h -> content-free Gaussian)."""
-
-    def __init__(self, T, encoder_kwargs=None, proj_dim=64, hidden=256, lamb=0.05,
-                 sigreg_on="proj", num_slices=256, projector=True, loca_k=None, loca_min=4, inv_on="proj"):
-        super().__init__(T, encoder_kwargs, proj_dim, hidden)
-        assert sigreg_on in ("proj", "emb") and inv_on in ("proj", "emb")
-        self.inv_on = inv_on                                        # "emb": invariance on h (placement test)
-        if not projector:
-            self.proj = nn.Identity()
-        self.lamb, self.sigreg_on = lamb, sigreg_on
-        self.sigreg = SIGReg(num_slices=num_slices)
-        if loca_k is not None:                       # LocaLeJEPA: LocaLeReg replaces SIGReg
-            assert sigreg_on == "proj" and projector
-            self.sigreg = LocaLeReg(proj_dim, K=loca_k, n_min=loca_min, num_slices=num_slices)
-
-    def forward(self, global_views, local_views=None):
-        h, z = self.embed_views(global_views, local_views)
-        zi = z if self.inv_on == "proj" else h
-        center = zi[:len(global_views)].mean(0)                     # [B, p]
-        inv = (center - zi).square().mean()
-        sig = self.sigreg(z if self.sigreg_on == "proj" else h)
-        loss = (1 - self.lamb) * inv + self.lamb * sig
-        return loss, dict(inv=inv.item(), sigreg=sig.item())
+def __getattr__(name):
+    if name in _NC:
+        from .contrib_nc import lejepa
+        return getattr(lejepa, name)
+    raise AttributeError(name)
 
 
 class ArcFace(_SingleEncoder):
@@ -659,7 +551,7 @@ METHODS = ("dino", "dino-sk", "dinov2", "simclr", "dcl", "vicreg", "lejepa", "mo
 class MoCoV3(nn.Module):
     """MoCo v3 (Chen, Xie, He 2021) on the shared encoder: online encoder + projector + predictor,
     momentum (EMA) encoder + projector for the keys, InfoNCE over the keys of the batch
-    (no queue), loss scaled by 2 * tau as in the reference implementation.
+    (no queue), loss scaled by 2 * tau as described in the paper (own implementation).
     Multi-crop: queries from every view (global and local), keys from the global views of the
     momentum branch; each query is contrasted against every key view other than itself.
     Inference uses the online (base) encoder, as in MoCo v3 linear evaluation."""
@@ -734,8 +626,10 @@ def build_model(method, T, encoder_kwargs=None, **kw):
     if method == "vicreg":
         return VICReg(T, encoder_kwargs, **kw)
     if method == "lejepa":
+        from .contrib_nc.lejepa import LeJEPA
         return LeJEPA(T, encoder_kwargs, **kw)
     if method == "localejepa":                              # LeJEPA with LocaLeReg (arXiv:2610.28458)
+        from .contrib_nc.lejepa import LeJEPA
         return LeJEPA(T, encoder_kwargs, **{"loca_k": 4, **kw})
     if method == "arcface":                                 # supervised reference (GT labels)
         return ArcFace(T, encoder_kwargs, **kw)

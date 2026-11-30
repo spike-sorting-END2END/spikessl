@@ -1,3 +1,5 @@
+# LICENCE: CC BY-NC 4.0 (non-commercial), not MIT: the Epps-Pulley / SIGReg statistic below follows the official
+# LeJEPA code (github.com/rbalestr-lab/lejepa, CC BY-NC 4.0). See LICENSE.
 """
 Representation analysis and a visual explanation of SIGReg.
 

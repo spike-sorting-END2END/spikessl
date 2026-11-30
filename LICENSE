@@ -1,4 +1,4 @@
-MIT License
+MIT License (applies to all files except those listed under "Exceptions" below)
 
 Copyright (c) 2026 Zihan Jin
 
@@ -19,3 +19,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Exceptions
+----------
+The following files are NOT covered by the MIT licence above; they are licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/)
+because they are derived from the official LeJEPA code (github.com/rbalestr-lab/lejepa, CC BY-NC 4.0):
+
+  src/spikessl/contrib_nc/            (SIGReg, LocaLeReg, LeJEPA objectives)
+  experiments/scripts/representation_analysis.py   (numpy version of the SIGReg / Epps-Pulley statistic)
+
+They are comparison objectives of the paper; the paper's method (VICReg) and the spikessl interface do not use them.
+See THIRD_PARTY_NOTICES.md for code from other projects.
