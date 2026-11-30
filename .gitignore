@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+# data and runs are not versioned (see data/)
+cache/
+runs/
+*.npy
+*.pt
