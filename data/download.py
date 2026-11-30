@@ -16,9 +16,9 @@ from pathlib import Path
 REPO = "Zihan-Zoe/spikessl"
 ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "experiments" / "stageA"
-FOLDERS = ["models", "runs", "sim", "eval", "results"]
+FOLDERS = ["models", "runs", "runs_nc", "sim", "eval", "results"]   # runs_nc: LeJEPA runs, CC BY-NC 4.0
 # released folder -> place in stageA/ (sim caches and the evaluation spikes sit at the stageA top level / raw/)
-PLACE = {"sim": "", "eval": "raw", "results": "analysis", "runs": "", "models": "models"}
+PLACE = {"sim": "", "eval": "raw", "results": "analysis", "runs": "", "runs_nc": "", "models": "models"}
 
 
 def main(which):
@@ -30,6 +30,13 @@ def main(which):
     for w in which:
         src = local / w
         for item in src.iterdir():                      # link every released item into stageA/
+            if w in ("runs", "runs_nc"):                # run groups: link each run into stageA/<group>/
+                for run in item.iterdir():
+                    dst = STAGE / item.name / run.name
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    if not dst.exists():
+                        dst.symlink_to(run.resolve())
+                continue
             dst = STAGE / PLACE[w] / item.name if PLACE[w] else STAGE / item.name
             dst.parent.mkdir(parents=True, exist_ok=True)
             if not dst.exists():
