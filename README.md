@@ -40,7 +40,7 @@ enc = spikessl.Encoder.train(spikes, "runs/my_recording")         # VICReg-LV, 3
 labels = enc.sort(spikes)                                         # -1 = noise
 
 # real time: calibrate a pretrained encoder on the first 30 s, then assign new spikes to the nearest centre
-enc = spikessl.Encoder.load("vicreg_lv_sim16.pt").calibrate(spikes, "runs/calib", seconds=30)
+enc = spikessl.Encoder.load("experiments/stageA/models/vicreg_lv_pretrained_sim16_s0.pt").calibrate(spikes, "runs/calib", seconds=30)
 assigner = enc.online(spikes, seconds=30)
 labels = assigner.assign(enc.embed(spikes))
 ```
@@ -67,8 +67,10 @@ Spike detection, filtering and template matching for overlapping spikes are not 
 ## Pretrained models and data
 
 Pretrained encoders, the spike caches of the simulated recordings and the results behind every number of the paper
-are on HuggingFace: TODO link. The IBL benchmark of CEED is not redistributed; `data/` contains the script that
-downloads and converts it.
+are on HuggingFace: [huggingface.co/datasets/Zihan-Zoe/spikessl](https://huggingface.co/datasets/Zihan-Zoe/spikessl).
+`python data/download.py` (all, about 10 GB) or `python data/download.py models sim results` fetches them into
+`experiments/stageA/`. The IBL benchmark of CEED is not redistributed; see `experiments/README.md` for how to
+download and convert it.
 
 ## Reproducing the paper
 
@@ -79,7 +81,9 @@ downloads and converts it.
 test recording (54 units with K unknown, 56 at the best HDBSCAN setting, 78 with location):
 
 ```bash
-SPIKESSL_SIM_CACHE=data/sim_test SPIKESSL_ENCODER=models/vicreg_lv_s0.pt python -m pytest tests -s
+python data/download.py models sim
+SPIKESSL_SIM_CACHE=experiments/stageA/drifting SPIKESSL_ENCODER=experiments/stageA/models/vicreg_lv_sim_s0.pt \
+  python -m pytest tests -s
 ```
 
 ## Citation
