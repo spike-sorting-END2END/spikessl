@@ -33,6 +33,7 @@ All commands run from this folder: `cd experiments`.
 | Target | Paper | Steps |
 |---|---|---|
 | `tab:main` | Table 3 (comparison) | train all objectives and baselines, then `exp_fair_eval`, `exp_linear_probe`, `exp_kmeans_eval`, `loc_fixed_scale`, IBL evaluation |
+| `tab:baseline_repro` | App. H | CEED and HuiduRep on their own published protocols (authors' code and checkpoints) |
 | `tab:sorters` | Table 4 | SpyKING CIRCUS 2, MountainSort 5, HerdingSpikes 2 given the spike times; Kilosort 4 |
 | `tab:aug_abl` | Tables 6, 14 | augmentation x objective and leave-one-out queues |
 | `tab:loc`, `tab:hz`, `tab:cluster`, `tab:dims`, `tab:gap` | Tables 7-11 | location block, projector placement, k-means vs HDBSCAN, dimension, gap depth |

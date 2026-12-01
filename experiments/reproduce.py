@@ -55,6 +55,10 @@ T = {
                   ("eval", f"{PY} scripts/baselines/sim_baselines_extra.py"),
                   ("eval", f"{PY} scripts/ibl/embed_baselines_ibl.py"), ("eval", f"{PY} scripts/ibl/embed_simsort_ibl.py"),
                   ("eval", f"{PY} scripts/ibl/eval_ibl.py"), ("eval", f"{PY} scripts/ibl/ibl_kmeans.py")]),
+    "tab:baseline_repro": ("App. H", "CEED and HuiduRep on their own published protocols (IBL, 10-15 units, K given), "
+                           "with the authors' code and released checkpoints; writes stageA/baselines/*_repro.json",
+                           [("eval", "external/ceed-venv/bin/python scripts/baselines/ceed_repro.py"),
+                            ("eval", f"{PY} scripts/baselines/huidurep_repro.py --units 10 15")]),
     "tab:sorters": ("Tables 4, 25", "feature and clustering stages of established sorters, given the spike times",
                     [("eval", f"{PY} scripts/baselines/sorters_given_times.py ms5"),
                      ("eval", f"{PY} scripts/baselines/sorters_given_times.py sc2"),
