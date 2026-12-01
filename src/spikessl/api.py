@@ -1,5 +1,5 @@
 """
-Public interface of spikessl: the method of "What Makes a Spike Representation Sortable?" in a few calls.
+Public interface of spikessl: the method of "What Makes a Representation Clusterable?" in a few calls.
 
     import spikeinterface.full as si, spikessl
     rec = si.bandpass_filter(si.read_spikeglx(path), 300, 6000)

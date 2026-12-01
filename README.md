@@ -2,7 +2,7 @@
 
 Self-supervised spike representations for spike sorting when the number of neurons is unknown.
 
-Code for **"What Makes a Spike Representation Sortable? A Self-Supervised Representation for Spike Sorting"**
+Code for **"What Makes a Representation Clusterable? A Self-Supervised Representation for Spike Sorting"**
 (Zihan Jin, 2026; arXiv link TODO).
 
 The method covers the feature stage of sorting: given spike times, it maps each spike to a vector in which the
@@ -90,7 +90,7 @@ SPIKESSL_SIM_CACHE=experiments/stageA/drifting SPIKESSL_ENCODER=experiments/stag
 
 ```bibtex
 @misc{jin2026sortable,
-  title  = {What Makes a Spike Representation Sortable? A Self-Supervised Representation for Spike Sorting},
+  title  = {What Makes a Representation Clusterable? A Self-Supervised Representation for Spike Sorting},
   author = {Jin, Zihan},
   year   = {2026},
   note   = {arXiv preprint, TODO}

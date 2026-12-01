@@ -1,6 +1,6 @@
 # Experiments of the paper
 
-Everything needed to regenerate the tables and figures of *What Makes a Spike Representation Sortable?*.
+Everything needed to regenerate the tables and figures of *What Makes a Representation Clusterable?*.
 The scripts are the ones that produced the paper's numbers, unchanged except for paths; the method itself is the
 `spikessl` package (the modules `models.py`, `spike_dataset.py`, `train.py`, `evaluate.py` and `spike_views.py`
 in this folder are shims that forward to it).
