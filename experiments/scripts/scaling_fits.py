@@ -1,5 +1,5 @@
 """
-Scaling fits for docs/notes/2026-11-22_plan.md (b) "指标和拟合": continuous error metrics against each scaling
+Scaling fits (supplementary analysis of the scaling experiments): continuous error metrics against each scaling
 variable, from stageA/analysis/data_scaling.json.
 
 Errors (all in [0, 1], lower is better): knn = 1 - 10-NN accuracy on the unseen / held-out-time spikes,
