@@ -80,6 +80,12 @@ spikessl sort  --recording rec_folder --encoder runs/x/encoder/encoder.pt --out 
 
 Spike detection, filtering and template matching for overlapping spikes are not part of the method.
 
+**Calibrating on the released simulation:** use the cache `experiments/stageA/drifting_full` (the full test recording,
+used for the paper's calibration experiments), not `experiments/stageA/drifting`. Calibration draws background noise
+only from the calibration window, so that no later data enters training, and the noise bank of `drifting` starts after
+the first 30 s (`calibrate` then stops with "no noise bank entry in frames ..."). Caches written by `spikessl.extract`
+sample the noise bank over the whole recording and can be calibrated directly.
+
 ## Pretrained models and data
 
 Pretrained encoders, the spike caches of the simulated recordings and the results behind every number of the paper
