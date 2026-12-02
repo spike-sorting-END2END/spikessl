@@ -7,10 +7,7 @@ tr() { env -u LD_LIBRARY_PATH CUDA_VISIBLE_DEVICES=$1 $PY scripts/arcface/train_
 tr 1 vicreg 0 & tr 2 vicreg 1 & tr 1 vicreg 2 & tr 2 arcface-proj 0 & tr 1 arcface-proj 1 & tr 2 arcface-proj 2 & wait
 echo "$(date +%H:%M:%S) TRAIN DONE" >> $L/progress8.txt
 env -u LD_LIBRARY_PATH CUDA_VISIBLE_DEVICES=1 $PY scripts/arcface/eval_open_set.py > $L/eval_sim8.log 2>&1 &
-i=0
-for n in joint_vicreg_l1_s0 joint_vicreg_l1_s1 joint_vicreg_l1_s2 joint_arcproj_l1_s0 joint_arcproj_l1_s1 joint_arcproj_l1_s2; do
-  env -u LD_LIBRARY_PATH CUDA_VISIBLE_DEVICES=$((1 + i % 2)) PYTHONUNBUFFERED=1 $PY /tmp/claude-1012/-data-lili-dongzeye-spike-sorting-END2END/9ee00133-24f1-4890-8dc4-4631e1886534/scratchpad/eval_ibl_part.py $n $n > $L/eval_ibl8_$n.log 2>&1 &
-  i=$((i+1))
-done
+# IBL evaluation (scripts/ibl/eval_ibl.py appends one entry per run to stageA/analysis/ibl_eval.json)
+env -u LD_LIBRARY_PATH CUDA_VISIBLE_DEVICES=2 PYTHONUNBUFFERED=1 $PY scripts/ibl/eval_ibl.py joint_vicreg_l1_s0 joint_vicreg_l1_s1 joint_vicreg_l1_s2 joint_arcproj_l1_s0 joint_arcproj_l1_s1 joint_arcproj_l1_s2 > $L/eval_ibl8.log 2>&1
 wait
 echo "$(date +%H:%M:%S) EVAL DONE" >> $L/progress8.txt
