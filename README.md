@@ -18,6 +18,22 @@ first 30 s of a session.
 - **Clustering**: standardised first 10 principal components of *h*, plus the drift-registered spike location at a
   fixed 5 µm scale, HDBSCAN at its default setting.
 
+## Main results
+
+Units recovered with K unknown (accuracy ≥ 0.8; HDBSCAN on the representation plus the spike location), means over
+3-5 seeds:
+
+| Representation | Simulation (of 100) | IBL (of 400) |
+|---|---|---|
+| CEED | 34.8 | 29 |
+| HuiduRep | 3.8 | 3 |
+| SimSort (zero-shot) | 20 | 0 |
+| **Ours (VICReg-LV)** | **76.8** | **127.3** |
+
+On the simulation, the feature and clustering stages of established sorters given the same spike times recover at
+most 53 units (SpyKING CIRCUS 2). Full tables (paper Tables 5 and 6) as CSV:
+[`results/main_results.csv`](results/main_results.csv), [`results/sorters.csv`](results/sorters.csv).
+
 ## Install
 
 ```bash

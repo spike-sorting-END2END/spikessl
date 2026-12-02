@@ -1,0 +1,12 @@
+representation,group,sim_probe_acc,sim_units_gmm_K_given,sim_units_kmeans_K_given,sim_units_hdbscan_K_unknown,sim_units_hdbscan_plus_location,ibl_p1_ari_ceed_protocol,ibl_units_kmeans_K_given,ibl_units_hdbscan_K_unknown,ibl_units_hdbscan_plus_location
+CEED,published,0.898,18.0,13.4,10.0,34.8,0.751,17,7,29
+HuiduRep,published,0.204,0.0,0.0,0.0,3.8,0.807,8,0,3
+SimSort (zero-shot),published,0.820,3,1,0,20,0.510,0,0,0
+"SimCLR, tau=0.1",ours: standard views,0.953,48.8,25.6,2.6,59.2,0.811,2.7,0.0,0.0
+"SimCLR, tau=0.5",ours: standard views,0.968,59.3,50.3,32.3,77.0,0.838,13.7,1.0,5.0
+DINO,ours: standard views,0.957,51.4,51.6,33.0,75.4,0.740,10.7,1.3,11.3
+LeJEPA,ours: standard views,0.957,59.4,52.0,36.0,76.0,0.824,12.3,0.3,3.0
+VICReg,ours: standard views,0.963,59.2,48.8,43.4,77.4,0.838,20.7,24.7,81.3
+"SimCLR-LV, tau=0.5",ours: larger local views,,,,,,0.887,39.0,20.0,113.3
+LeJEPA-LV,ours: larger local views,0.965,58.7,59.0,48.0,78.0,0.864,41.0,23.0,115.0
+Ours (VICReg-LV),ours: larger local views,0.970,59.2,58.8,52.8,76.8,0.855,58.7,50.7,127.3

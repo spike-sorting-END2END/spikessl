@@ -1,0 +1,8 @@
+method,features_and_clustering,units_recovered_K_unknown
+Kilosort 4,"own detection, templates, graph clustering",29
+SpyKING CIRCUS 2,"PCA, density clustering",53
+MountainSort 5,"PCA, isosplit",31
+HerdingSpikes 2,"location + PCA, mean shift",3
+HerdingSpikes 2 (with our drift-registered location),"location + PCA, mean shift",13
+CEED + location,"SimCLR embedding, HDBSCAN",34.8
+Ours,"VICReg-LV embedding + location, HDBSCAN",76.8
