@@ -76,23 +76,24 @@ class Encoder:
 
     @classmethod
     def train(cls, spikes: SpikeSet, out, epochs=30, seed=0, views=LV_VIEWS, init=None, max_steps=None,
-              time_range=(0.0, 1.0), num_workers=4, device=None, **kw):
+              time_range=(0.0, 1.0), lr=5e-4, batch_size=256, num_workers=4, device=None, **kw):
         """Train without labels with the paper's method (VICReg on a projector, neuron-centred coordinates, random
-        batches of 256 spikes, AdamW 5e-4). `init`: start from a pretrained checkpoint."""
+        batches of `batch_size` spikes, AdamW at `lr`; paper: 256, 5e-4). `init`: start from a pretrained checkpoint."""
         from .train import train
         out = Path(out)
         n_train = max(1, int(len(spikes) * (time_range[1] - time_range[0])))
-        warm = 2.0 if max_steps is None else min(2.0, 0.25 * max_steps / max(1, n_train // 256))
-        train(spikes.folder, out, method="vicreg", origin="com", epochs=epochs, batch_size=256, lr=5e-4, seed=seed,
+        warm = 2.0 if max_steps is None else min(2.0, 0.25 * max_steps / max(1, n_train // batch_size))
+        train(spikes.folder, out, method="vicreg", origin="com", epochs=epochs, batch_size=batch_size, lr=lr, seed=seed,
               time_range=time_range, view_kwargs=views, warmup_epochs=warm, keep_every=0, max_steps=max_steps,
               init=None if init is None else str(init), init_proj=True, num_workers=num_workers, device=device, **kw)
         return cls(out / "encoder.pt", device)
 
-    def calibrate(self, spikes: SpikeSet, out, seconds=30.0, steps=366, seed=0, **kw):
-        """Fine-tune this (pretrained) encoder on the first `seconds` of a session (paper: 30 s, 366 steps)."""
+    def calibrate(self, spikes: SpikeSet, out, seconds=30.0, steps=366, seed=0, lr=5e-4, batch_size=256, **kw):
+        """Fine-tune this (pretrained) encoder on the first `seconds` of a session (paper: 30 s, 366 steps,
+        lr 5e-4, batch 256). Other keywords (e.g. `views`) are passed to `Encoder.train`."""
         q = spikes.fraction_before(seconds)
         return Encoder.train(spikes, out, seed=seed, init=self.ckpt, max_steps=steps, time_range=(0.0, q),
-                             device=self.device, **kw)
+                             lr=lr, batch_size=batch_size, device=self.device, **kw)
 
     # ---------------------------------------------------------------- use
     def embed(self, spikes: SpikeSet, time_range=None, chunk=50000):

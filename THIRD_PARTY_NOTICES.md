@@ -24,7 +24,7 @@ portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF 
 | SimSort model and checkpoint | MIT |
 | Kilosort 4 | GPL-3.0 |
 | MountainSort 5, HerdingSpikes 2, SpyKING CIRCUS 2 (SpikeInterface) | see their repositories |
-| IBL benchmark data released with CEED | not redistributed; IBL public data, cite the IBL |
+| International Brain Laboratory public data (the IBL benchmark released with CEED; the pretraining insertions) | CC-BY 4.0; not redistributed. Encoders trained on it are released on HuggingFace with attribution. Cite International Brain Laboratory et al., Nature 645, 177-191 (2025), doi:10.1038/s41586-025-09235-0, and International Brain Laboratory et al., eLife 13, RP100840 (2025), doi:10.7554/eLife.100840 |
 
 The implementations of SimCLR, MoCo v3, DINO and VICReg in `src/spikessl/models.py` are our own, written from the
 papers.
