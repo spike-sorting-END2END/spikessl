@@ -72,7 +72,7 @@ spikessl sort  --recording rec_folder --encoder runs/x/encoder/encoder.pt --out 
 | `spikessl.detect(rec)` | threshold detection (5 noise s.d., locally exclusive) with SpikeInterface |
 | `spikessl.extract(rec, spikes, folder)` | snippets, neuron-centred coordinates, centre of mass, noise bank → `SpikeSet` |
 | `Encoder.train(spikes, out)` | the paper's method without labels; `init=` starts from a pretrained encoder |
-| `Encoder.calibrate(spikes, out, seconds=30)` | fine-tune a pretrained encoder on the first seconds (366 steps) |
+| `Encoder.calibrate(spikes, out, seconds=30)` | fine-tune a pretrained encoder on the first seconds (366 steps; `lr=`, `batch_size=`, `views=` adjustable) |
 | `Encoder.embed(spikes)` | representation *h* (N × 128) |
 | `Encoder.sort(spikes, location=True)` | PCA-10 (+ location) + HDBSCAN, K unknown |
 | `Encoder.online(spikes, seconds)` | nearest-centre assignment after calibration |
@@ -85,6 +85,43 @@ used for the paper's calibration experiments), not `experiments/stageA/drifting`
 only from the calibration window, so that no later data enters training, and the noise bank of `drifting` starts after
 the first 30 s (`calibrate` then stops with "no noise bank entry in frames ..."). Caches written by `spikessl.extract`
 sample the noise bank over the whole recording and can be calibrated directly.
+
+## Which pretrained encoder, and what to tune when fine-tuning
+
+| Encoder (on HuggingFace, `models/`) | Pretrained on |
+|---|---|
+| `vicreg_lv_pretrained_sim16_s{0-2}.pt` | 16 simulated recordings (1,517 units); the default for calibration |
+| `vicreg_lv_pretrained_simmix_s{0-2}.pt` | all simulations (4,451 units) |
+| `vicreg_lv_pretrained_iblreal_s{0-2}.pt` | public IBL insertions other than the two benchmark recordings (16,105 units) |
+| `vicreg_lv_pretrained_simreal_s{0-2}.pt` | both (20,556 units) |
+
+**Recommendation.** Start from `vicreg_lv_pretrained_sim16_s0.pt` and calibrate on the first 30 s
+(`calibrate(spikes, out, seconds=30)`, 366 steps, about 30 s on one GPU). For the best result, train on the whole
+recording from the same encoder (`Encoder.train(spikes, out, init=...)`, 30 epochs).
+
+On the real IBL benchmark (400 units; "30 s" emulated by giving each unit the number of spikes it fires in 30 s at
+real IBL firing rates, as the benchmark has no spike times; 3 seeds), calibration with 366 steps recovers:
+
+| Start | HDBSCAN on *h* | + location |
+|---|---|---|
+| no calibration (real-data encoder) | 2 | 90 |
+| from scratch, 366 / 3,660 steps | 1 / 27 | 3 / 99 |
+| sim16, simmix, iblreal, simreal + 30 s | 26, 20, 25, 16 | 97, 90, 96, 100 |
+| simmix, iblreal, simreal, all training spikes, 30 epochs | 56–57 | 126–133 |
+
+The pretraining source matters little after calibration; pretraining makes 30 s of data usable in 366 steps (from
+scratch needs ten times as many). Thirty seconds reach about three quarters of training on all spikes.
+
+**What to tune** (`Encoder.calibrate` / `Encoder.train` arguments; the defaults are the paper's values, the rest are
+suggestions we have not benchmarked):
+
+| Argument | Default | When to change |
+|---|---|---|
+| `seconds` | 30 | longer windows help when units fire rarely |
+| `steps` | 366 | about 7 passes over 30 s of a 100-unit simulation; scale with the number of spikes in the window |
+| `lr`, `batch_size` | 5e-4, 256 | a lower `lr` keeps the calibrated encoder closer to the pretrained one |
+| `views` | `R_local` 70 µm, `C_local` 16, `drift` 15 µm, `origin_noise` 4 µm | match the local-view radius and channel count to your probe's channel pitch; a larger `drift` for recordings that drift more |
+| `sort(min_cluster_size=)` | 20 | smaller to keep low-rate units in short windows |
 
 ## Pretrained models and data
 
