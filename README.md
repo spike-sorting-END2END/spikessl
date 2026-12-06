@@ -3,7 +3,7 @@
 Self-supervised spike representations for spike sorting when the number of neurons is unknown.
 
 Code for **"What Makes a Representation Clusterable? A Self-Supervised Representation for Spike Sorting"**
-(Zihan Jin, 2026; arXiv link TODO).
+(Zihan Jin, 2026; preprint PDF: [`paper/spikessl_preprint.pdf`](paper/spikessl_preprint.pdf); arXiv link TODO).
 
 The method covers the feature stage of sorting: given spike times, it maps each spike to a vector in which the
 spikes of a unit form a dense region, so that density clustering (HDBSCAN) finds the units without knowing their
