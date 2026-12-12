@@ -2,8 +2,9 @@
 
 Self-supervised spike representations for spike sorting when the number of neurons is unknown.
 
-Code for **"What Makes a Representation Clusterable? A Self-Supervised Representation for Spike Sorting"**
-(Zihan Jin, University of Southern California, 2026; preprint PDF: [`paper/spikessl_preprint.pdf`](paper/spikessl_preprint.pdf); arXiv link TODO).
+Code for **"Decodable Is Not Clusterable: Lessons from Self-Supervised Spike Sorting"**
+(Zihan Jin, Dongze Ye, Shawn Li, Yue Zhao, Dong Song; University of Southern California, 2026;
+[alphaXiv](https://www.alphaxiv.org/abs/2612.self-supervised-spike-sorting-clustering), [PDF](https://www.alphaxiv.org/pdf/2612.self-supervised-spike-sorting-clustering)).
 
 The method covers the feature stage of sorting: given spike times, it maps each spike to a vector in which the
 spikes of a unit form a dense region, so that density clustering (HDBSCAN) finds the units without knowing their
@@ -148,11 +149,12 @@ SPIKESSL_SIM_CACHE=experiments/stageA/drifting SPIKESSL_ENCODER=experiments/stag
 ## Citation
 
 ```bibtex
-@misc{jin2026sortable,
-  title  = {What Makes a Representation Clusterable? A Self-Supervised Representation for Spike Sorting},
-  author = {Jin, Zihan},
-  year   = {2026},
-  note   = {arXiv preprint, TODO}
+@misc{jin2026decodable,
+  title     = {Decodable Is Not Clusterable: Lessons from Self-Supervised Spike Sorting},
+  author    = {Jin, Zihan and Ye, Dongze and Li, Shawn and Zhao, Yue and Song, Dong},
+  year      = {2026},
+  publisher = {alphaXiv},
+  url       = {https://www.alphaxiv.org/abs/2612.self-supervised-spike-sorting-clustering}
 }
 ```
 
