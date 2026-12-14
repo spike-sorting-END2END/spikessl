@@ -149,12 +149,12 @@ SPIKESSL_SIM_CACHE=experiments/stageA/drifting SPIKESSL_ENCODER=experiments/stag
 ## Citation
 
 ```bibtex
-@misc{jin2026decodable,
-  title     = {Decodable Is Not Clusterable: Lessons from Self-Supervised Spike Sorting},
-  author    = {Jin, Zihan and Ye, Dongze and Li, Shawn and Zhao, Yue and Song, Dong},
-  year      = {2026},
-  publisher = {alphaXiv},
-  url       = {https://www.alphaxiv.org/abs/2612.self-supervised-spike-sorting-clustering}
+@misc{2612.self-supervised-spike-sorting-clustering,
+  title={Decodable Is Not Clusterable: Lessons from Self-Supervised Spike Sorting},
+  author={Zihan Jin and Dongze Ye and Shawn Li and Yue Zhao and Dong Song},
+  year={2026},
+  publisher={alphaXiv},
+  url={https://www.alphaxiv.org/abs/2612.self-supervised-spike-sorting-clustering},
 }
 ```
 
